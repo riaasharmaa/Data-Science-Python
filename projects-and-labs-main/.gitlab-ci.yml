@@ -1,0 +1,128 @@
+# This file is a template, and might need editing before it works on your project.
+# This is a sample GitLab CI/CD configuration file that should run without any modifications.
+# It demonstrates a basic 3 stage CI/CD pipeline. Instead of real tests or scripts,
+# it uses echo commands to simulate the pipeline execution.
+#
+# A pipeline is composed of independent jobs that run scripts, grouped into stages.
+# Stages run in sequential order, but jobs within stages run in parallel.
+#
+# For more information, see: https://docs.gitlab.com/ee/ci/yaml/index.html#stages
+#
+# You can copy and paste this template into a new `.gitlab-ci.yml` file.
+# You should not add this template to an existing `.gitlab-ci.yml` file by using the `include:` keyword.
+#
+# To contribute improvements to CI/CD templates, please follow the Development guide at:
+# https://docs.gitlab.com/ee/development/cicd/templates.html
+# This specific template is located at:
+# https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Getting-Started.gitlab-ci.yml
+
+# stages:          # List of stages for jobs, and their order of execution
+#   - build
+#   - test
+#   - deploy
+#
+# build-job:       # This job runs in the build stage, which runs first.
+#   stage: build
+#   script:
+#     - echo "Compiling the code..."
+#     - echo "Compile complete."
+#
+# unit-test-job:   # This job runs in the test stage.
+#   stage: test    # It only starts when the job in the build stage completes successfully.
+#   script:
+#     - echo "Running unit tests... This will take about 60 seconds."
+#     - sleep 60
+#     - echo "Code coverage is 90%"
+#
+# lint-test-job:   # This job also runs in the test stage.
+#   stage: test    # It can run at the same time as unit-test-job (in parallel).
+#   script:
+#     - echo "Linting code... This will take about 10 seconds."
+#     - sleep 10
+#     - echo "No lint issues found."
+#
+# deploy-job:      # This job runs in the deploy stage.
+#   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
+#   environment: production
+#   script:
+#     - echo "Deploying application..."
+#     - echo "Application successfully deployed."
+#
+#
+
+mp1:
+  script:
+    - echo "Running MP1 autograder..."
+    - cd mp1
+    - python3 tester.py mp1.ipynb
+    - echo "Test completed."
+  only:
+    - MP1
+
+mp2:
+  script:
+    - echo "Running MP2 autograder..."
+    - cd mp2
+    - python3 tester.py mp2.ipynb
+    - echo "Test completed."
+  only:
+    - MP2
+
+mp3:
+  script:
+    - echo "Installing MP3 dependencies..."
+    - echo "Installing Chrome requirements..."
+    - apt-get update -y
+    - apt-get install -y wget libasound2 libgbm1 libnspr4 libnss3 libu2f-udev libvulkan1 && rm -rf /var/lib/apt/lists/*
+    - wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+    - apt install ./google-chrome-stable_current_amd64.deb
+    - echo "Installing Selenium requirements..."
+    - pip install webdriver-manager
+    - echo "Comparing tester files..."
+    - cd mp3
+    - if cmp --silent tester.py .comp_file; then echo "Files match. Success!"; else echo "tester.py has been edited. Use the tester file provided. Do not edit the tester.py file yourself."; exit 1; fi
+    - echo "Running MP3 autograder..."
+    - python3 tester.py
+    - echo "Test completed."
+  only:
+    - MP3
+
+mp4:
+  script:
+    - echo "Comparing tester files..."
+    - cd mp4
+    - if cmp --silent tester.py .comp_file; then echo "Files match. Success!"; else echo "tester.py has been edited. Use the tester file provided. Do not edit the tester.py file yourself."; exit 1; fi
+    - echo "Running MP4 autograder..."
+    - python3 tester.py
+    - echo "Test completed."
+  only:
+    - MP4
+
+mp5:
+  script:
+    - echo "Comparing tester files..."
+    - cd mp5
+    - if cmp --silent tester.py .comp_file; then echo "Files match. Success!"; else echo "tester.py has been edited. Use the tester file provided. Do not edit the tester.py file yourself."; exit 1; fi
+    - echo "Running MP5 autograder..."
+    - python3 tester.py
+    - echo "Test completed."
+  only:
+    - MP5
+
+mp6:
+  script:
+    - echo "Comparing tester files..."
+    - cd mp6
+    - if cmp --silent grader.py .comp_file; then echo "Files match. Success!"; else echo "grader.py has been edited. Use the grader file provided. Do not edit the grader.py file yourself."; exit 1; fi
+    - echo "Running MP6 autograder..."
+    - python3 grader.py
+    - echo "Test completed."
+  only:
+    - MP6
+
+default:
+  image:
+    name: mp6
+    pull_policy: never
+  tags:
+    - python
